@@ -8,7 +8,7 @@ const router = useRouter()
 const mode = ref('login')
 const register = computed(() => mode.value === 'register')
 const error = ref('')
-const form = reactive({ name: '', email: 'demo@example.com', password: 'demo123' })
+const form = reactive({ name: '', email: '', password: '' })
 async function submit() {
   error.value = ''
   try { await auth.login(form, register.value); await router.push('/') }
@@ -34,7 +34,7 @@ async function submit() {
         <a-alert v-if="error" :message="error" type="error" show-icon class="form-error" />
         <a-button type="primary" size="large" block html-type="submit" :loading="auth.loading">{{ register ? 'Создать аккаунт' : 'Войти' }}</a-button>
       </a-form>
-      <p class="demo-hint">Демо: <b>demo@example.com</b> / <b>demo123</b></p>
+      <p class="demo-hint">Нет аккаунта? Сначала зарегистрируйтесь.</p>
       <span class="login-footer">Учебный проект · Vue 3</span>
     </div>
   </main>

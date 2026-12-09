@@ -16,10 +16,5 @@ router.beforeEach((to) => {
   if (!auth.isAuth && to.path !== '/login') return '/login'
   if (auth.isAuth && to.path === '/login') return '/'
 })
-window.addEventListener('auth-expired', () => {
-  const auth = useAuthStore()
-  auth.token = null
-  auth.user = null
-  router.replace('/login')
-})
+window.addEventListener('auth-expired', () => router.replace('/login'))
 export default router

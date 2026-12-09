@@ -1,37 +1,48 @@
 # Telegram Clone · Vue 3
 
-Минимальный учебный мессенджер для bonus task по JS Framework Vue.
+Учебный мессенджер для bonus task по JS Framework Vue. Бэкенд — [MockAPI.io](https://mockapi.io/projects).
+
+## Настройка MockAPI
+
+1. Создайте проект на https://mockapi.io/projects.
+2. Создайте ресурс **users** со схемой:
+   - `name` — String, `email` — String, `password` — String
+   - `token` — Faker → `git.commitSha` (токен генерирует сервер при регистрации)
+3. Создайте ресурс **chats** со схемой:
+   - `userId` — String, `name` — String, `color` — String, `status` — String, `kind` — String
+   - `unread` — Number, `lastMessage` — String, `updatedAt` — String, `messages` — Array
+4. У обоих ресурсов удалите сгенерированные записи (count = 0).
+5. Скопируйте адрес API проекта в файл `.env`:
+
+```
+VITE_API_URL=https://<id>.mockapi.io/api/v1
+```
 
 ## Запуск
-
-Нужен Node.js 22.14+.
 
 ```sh
 npm install
 npm run dev
 ```
 
-Открыть http://127.0.0.1:5173. Команда запускает одновременно Vue и локальный API-сервер.
-
-Демо-вход: **demo@example.com** / **demo123**. Можно зарегистрировать свой аккаунт.
+Открыть http://127.0.0.1:5173, зарегистрироваться и войти.
 
 ## Возможности
 
-- Вход, регистрация и выход; сервер выдаёт случайный токен, клиент сохраняет его в localStorage.
-- Защита маршрутов через Vue Router, проверка токена и принадлежности чатов на сервере.
+- Регистрация, вход и выход; токен создаёт MockAPI, клиент сохраняет его в localStorage.
+- Защита маршрутов через Vue Router; при загрузке токен проверяется запросом к MockAPI.
 - Список чатов, поиск по названию, фильтр непрочитанных, счётчики.
-- Отправка сообщений, получение автоматических ответов в чате **Vue Assistant**.
-- Сохранение истории в `server/data/db.json`, отдельно для каждого пользователя.
-- Личные заметки в «Избранном»; адаптивный интерфейс для телефона и компьютера.
+- Отправка сообщений и получение автоответов в чате **Vue Assistant**.
+- Новому пользователю создаются стартовые чаты; история хранится на MockAPI.
 - Enter отправляет сообщение, Shift+Enter добавляет новую строку.
 
 ## Стек и архитектура
 
-Vue 3 (Composition API), Vue Router, Pinia, Ant Design Vue, Vite; Node.js для локального mock API.
+Vue 3 (Composition API), Vue Router, Pinia, Ant Design Vue, Vite, MockAPI.io.
 
 ```text
 src/
-  actions/api.js             # HTTP-запросы и обработка истечения сессии
+  actions/api.js             # HTTP-запросы к MockAPI (usersApi, chatsApi)
   assets/main.css            # Стили
   components/                # UserAvatar, ChatListItem, MessageBubble, ChatWindow
   composables/               # useChat, useTime
@@ -39,28 +50,8 @@ src/
   store/                     # Pinia: auth, chats
   views/                     # LoginView, ChatView
   App.vue
-server/
-  app.js                     # Mock API, серверная авторизация, JSON-хранилище
-  index.js                   # Точка запуска
-tests/api.test.js            # Интеграционный тест API
 ```
-
-Данные приложения находятся в Pinia; состояние полей формы — внутри компонентов.
-
-## Проверка и сборка
-
-```sh
-npm test
-npm run build
-npm start
-```
-
-После сборки `npm start` раздаёт приложение и API по адресу http://127.0.0.1:3001.
 
 ## Ограничения
 
-Вместо MockAPI.io используется локальный mock-сервер. Это осознанное упрощение; требование задания использовать именно MockAPI.io не выполнено. Вход и выдача токена реализованы на локальном сервере. Токен действует 7 дней, пароль хранится как scrypt-хеш с солью.
-
-Это демо, а не настоящий Telegram: нет реальных собеседников, WebSocket, доставки между пользователями, вложений и шифрования. Получение сообщений демонстрируется автоответами бота. Остальные чаты содержат начальную историю и принимают исходящие сообщения.
-
-Для сдачи загрузите исходники и package-lock.json в Git-репозиторий. Папки node_modules, dist и server/data загружать не нужно; демо-данные создаются при первом запуске.
+Бесплатный тариф MockAPI даёт мало ресурсов, поэтому сообщения хранятся массивом внутри чата. MockAPI — это mock-сервис: пароль хранится открытым текстом, а проверка пароля и токена выполняется на клиенте. Для учебного проекта это допустимо, для реального приложения — нет.
