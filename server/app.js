@@ -46,7 +46,6 @@ export async function createApp({ dataFile = resolve(root, 'server/data/db.json'
     addUserData(db, makeUser('Демо студент', 'demo@example.com', 'demo123'))
   }
   await mkdir(dirname(dataFile), { recursive: true })
-  // Serialize writes so simultaneous requests cannot corrupt the JSON file.
   let pendingWrite = Promise.resolve()
   function save() {
     const snapshot = JSON.stringify(db, null, 2)

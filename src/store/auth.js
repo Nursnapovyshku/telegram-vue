@@ -16,7 +16,7 @@ export const useAuthStore = defineStore('auth', {
     },
     async loadUser() { this.user = await request('/me') },
     async logout() {
-      try { await request('/logout', { method: 'POST' }) } catch { /* Clear local session even if offline. */ }
+      try { await request('/logout', { method: 'POST' }) } catch {}
       this.token = null
       this.user = null
       localStorage.removeItem('token')
